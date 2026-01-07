@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>後台管理 - MyShop</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft JhengHei', Arial, sans-serif;
+            background: #0f172a;
+            min-height: 100vh;
+            padding: 20px;
+            color: #e5e7eb;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: #1e293b;
+            border-radius: 16px;
+            padding: 20px 30px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        h2 {
+            color: #e5e7eb;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .section {
+            background: #1e293b;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        h3 {
+            color: #e5e7eb;
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-weight: 600;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #334155;
+        }
+        
+        .form-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 16px;
+            border: 2px solid #334155;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: #0f172a;
+            color: #e5e7eb;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+        
+        input::placeholder {
+            color: #64748b;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #48bb78;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: #f56565;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #e53e3e;
+            transform: translateY(-2px);
+        }
+        
+        .btn-logout {
+            background: #ed8936;
+            color: white;
+        }
+        
+        .btn-logout:hover {
+            background: #dd6b20;
+            transform: translateY(-2px);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .product, .order-item {
+            background: #0f172a;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .product:hover, .order-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+        
+        .product-info, .order-info {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .product-name, .order-title {
+            font-weight: 600;
+            color: #e5e7eb;
+            margin-bottom: 5px;
+        }
+        
+        .product-price, .order-amount {
+            color: #38bdf8;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .order-meta {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+        
+        #products, #orders {
+            margin-top: 20px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #64748b;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #38bdf8;
+        }
+        
+        /* 模态框样式 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-overlay.show {
+            display: flex;
+        }
+        
+        .modal {
+            background: #1e293b;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.3s ease;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #334155;
+        }
+        
+        .modal-title {
+            color: #e5e7eb;
+            font-size: 22px;
+            font-weight: 600;
+        }
+        
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+        
+        .modal-close:hover {
+            background: #334155;
+            color: #e5e7eb;
+        }
+        
+        .modal-body {
+            margin-bottom: 20px;
+        }
+        
+        .modal-input-group {
+            margin-bottom: 20px;
+        }
+        
+        .modal-label {
+            display: block;
+            color: #e5e7eb;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .modal-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #334155;
+            border-radius: 10px;
+            font-size: 15px;
+            background: #0f172a;
+            color: #e5e7eb;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+        
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .btn-cancel {
+            background: #475569;
+            color: white;
+        }
+        
+        .btn-cancel:hover {
+            background: #334155;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2>後台管理</h2>
+        <button class="btn-logout" onclick="location.href='logout.php'">登出</button>
+    </div>
+
+    <!-- 新增商品 -->
+    <div class="section">
+        <h3>新增商品</h3>
+        <div class="form-group">
+            <input id="name" placeholder="商品名稱">
+            <input id="price" type="number" placeholder="價格" min="0">
+            <button class="btn-primary" onclick="addProduct()">新增商品</button>
+        </div>
+    </div>
+
+    <!-- 商品列表 -->
+    <div class="section">
+        <h3>商品列表</h3>
+        <div id="products"></div>
+    </div>
+
+    <!-- 訂單列表 -->
+    <div class="section">
+        <h3>訂單列表</h3>
+        <button class="btn-secondary" onclick="fetchOrders()">重新載入訂單</button>
+        <div id="orders"></div>
+    </div>
+</div>
+
+<!-- 編輯商品模态框 -->
+<div id="editModal" class="modal-overlay" onclick="if(event.target === this) closeEditModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <h3 class="modal-title">編輯商品</h3>
+            <button class="modal-close" onclick="closeEditModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-input-group">
+                <label class="modal-label">商品名稱</label>
+                <input type="text" id="editName" class="modal-input" placeholder="輸入商品名稱">
+            </div>
+            <div class="modal-input-group">
+                <label class="modal-label">價格</label>
+                <input type="number" id="editPrice" class="modal-input" placeholder="輸入價格" min="0">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="closeEditModal()">取消</button>
+            <button class="btn-primary" onclick="saveEditProduct()">儲存</button>
+        </div>
+    </div>
+</div>
+
+<script src="common.js"></script>
+<script>
+// 讀取商品
+function fetchProducts() {
+    fetch("api.php?products")
+    .then(res => res.json())
+    .then(data => {
+        const container = document.getElementById("products");
+        if (data.error) {
+            container.innerHTML = `<div class="empty-state">錯誤: ${data.error}</div>`;
+            return;
+        }
+        if (data.length === 0) {
+            container.innerHTML = `<div class="empty-state">目前沒有商品</div>`;
+            return;
+        }
+        container.innerHTML = "";
+        data.forEach(p => {
+            const div = document.createElement("div");
+            div.className = "product";
+            div.innerHTML = `
+                <div class="product-info">
+                    <div class="product-name">${p.name}</div>
+                    <div class="product-price">$${p.price}</div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn-secondary btn-small" onclick="editProduct(${p.id}, '${p.name.replace(/'/g, "\\'")}', ${p.price})">修改</button>
+                    <button class="btn-danger btn-small" onclick="deleteProduct(${p.id})">刪除</button>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    })
+    .catch(err => {
+        console.error("載入商品失敗:", err);
+        document.getElementById("products").innerHTML = `<div class="empty-state">載入商品失敗</div>`;
+    });
+}
+
+// 新增商品
+function addProduct() {
+    const name = document.getElementById("name").value.trim();
+    const price = parseInt(document.getElementById("price").value);
+    
+    if (!name || !price || price <= 0) {
+        Notification.warning("請輸入有效的商品名稱和價格");
+        return;
+    }
+    
+    fetch("api.php?addProduct", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ name, price })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.error) {
+            Notification.error(data.error);
+        } else {
+            Notification.success(data.message || "商品新增成功");
+            document.getElementById("name").value = "";
+            document.getElementById("price").value = "";
+            fetchProducts();
+        }
+    })
+    .catch(err => {
+        console.error("新增商品失敗:", err);
+        Notification.error("新增商品失敗");
+    });
+}
+
+// 當前編輯的商品 ID
+let currentEditId = null;
+
+// 打開編輯模态框
+function editProduct(id, oldName, oldPrice){
+    currentEditId = id;
+    document.getElementById("editName").value = oldName;
+    document.getElementById("editPrice").value = oldPrice;
+    document.getElementById("editModal").classList.add("show");
+    // 聚焦到第一個輸入框
+    setTimeout(() => {
+        document.getElementById("editName").focus();
+    }, 100);
+}
+
+// 關閉編輯模态框
+function closeEditModal(){
+    document.getElementById("editModal").classList.remove("show");
+    currentEditId = null;
+    document.getElementById("editName").value = "";
+    document.getElementById("editPrice").value = "";
+}
+
+// 儲存編輯的商品
+function saveEditProduct(){
+    const name = document.getElementById("editName").value.trim();
+    const price = document.getElementById("editPrice").value;
+    
+    if (!name) {
+        Notification.warning("請輸入商品名稱");
+        document.getElementById("editName").focus();
+        return;
+    }
+    
+    const priceNum = parseInt(price);
+    if (isNaN(priceNum) || priceNum <= 0) {
+        Notification.warning("請輸入有效的價格");
+        document.getElementById("editPrice").focus();
+        return;
+    }
+    
+    if (!currentEditId) {
+        Notification.error("錯誤：找不到商品 ID");
+        return;
+    }
+    
+    // 禁用按鈕防止重複提交
+    const saveBtn = event.target;
+    const originalText = saveBtn.textContent;
+    saveBtn.disabled = true;
+    saveBtn.textContent = "儲存中...";
+    
+    fetch("api.php?updateProduct", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({id: currentEditId, name, price: priceNum})
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.error) {
+            Notification.error(data.error);
+            saveBtn.disabled = false;
+            saveBtn.textContent = originalText;
+        } else {
+            Notification.success(data.message || "修改成功");
+            closeEditModal();
+            fetchProducts();
+        }
+    })
+    .catch(err => {
+        console.error("修改商品失敗:", err);
+        Notification.error("修改商品失敗");
+        saveBtn.disabled = false;
+        saveBtn.textContent = originalText;
+    });
+}
+
+// 按 ESC 鍵關閉模态框
+document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") {
+        closeEditModal();
+    }
+});
+
+// 刪除商品
+async function deleteProduct(id){
+    const confirmed = await ConfirmDialog.show("確定要刪除這個商品嗎？", "刪除商品", "刪除", "取消");
+    if (!confirmed) return;
+    
+    fetch("api.php?deleteProduct", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({id})
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.error) {
+            Notification.error(data.error);
+        } else {
+            Notification.success(data.message || "商品已刪除");
+            fetchProducts();
+        }
+    })
+    .catch(err => {
+        console.error("刪除商品失敗:", err);
+        Notification.error("刪除商品失敗");
+    });
+}
+
+// 讀取訂單列表
+function fetchOrders() {
+    const container = document.getElementById("orders");
+    container.innerHTML = "<div class='loading'>載入中...</div>";
+    
+    fetch("api.php?orders")
+    .then(res => res.json())
+    .then(data => {
+        container.innerHTML = "";
+        
+        if (data.error) {
+            container.innerHTML = `<div class="empty-state">錯誤: ${data.error}</div>`;
+            return;
+        }
+        
+        if (!Array.isArray(data)) {
+            container.innerHTML = `<div class="empty-state">回應格式錯誤</div>`;
+            return;
+        }
+        
+        if (data.length === 0) {
+            container.innerHTML = `<div class="empty-state">目前沒有訂單<br><small>請先在前台購物頁面進行結帳</small></div>`;
+            return;
+        }
+        
+        data.forEach(order => {
+            const div = document.createElement("div");
+            div.className = "order-item";
+            const date = order.created_at ? new Date(order.created_at).toLocaleString('zh-TW') : '未知';
+            div.innerHTML = `
+                <div class="order-info">
+                    <div class="order-title">訂單 #${order.id}</div>
+                    <div class="order-amount">總金額: $${order.total_amount || 0}</div>
+                    <div class="order-meta">
+                        狀態: ${order.status || 'pending'} | 
+                        建立時間: ${date}
+                        ${order.user_id ? ' | 使用者 ID: ' + order.user_id : ''}
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn-secondary btn-small" onclick="viewOrderDetails(${order.id})">查看明細</button>
+                    <button class="btn-danger btn-small" onclick="deleteOrder(${order.id})">刪除</button>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    })
+    .catch(err => {
+        console.error("載入訂單失敗:", err);
+        container.innerHTML = `<div class="empty-state">載入訂單失敗: ${err.message}</div>`;
+    });
+}
+
+// 查看訂單明細
+function viewOrderDetails(orderId) {
+    fetch(`api.php?orderItems&orderId=${orderId}`)
+    .then(res => res.json())
+    .then(data => {
+        if (data.error) {
+            Notification.error("載入訂單明細失敗: " + data.error);
+            return;
+        }
+        
+        let details = "訂單明細 #" + orderId + ":\n\n";
+        data.forEach((item, index) => {
+            details += `${index + 1}. ${item.product_name} - $${item.price} x ${item.quantity}\n`;
+        });
+        
+        const total = data.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        details += `\n總計: $${total}`;
+        
+        Notification.info(details, 5000);
+    })
+    .catch(err => {
+        console.error("載入訂單明細失敗:", err);
+        Notification.error("載入訂單明細失敗");
+    });
+}
+
+// 刪除訂單
+async function deleteOrder(orderId) {
+    const confirmed = await ConfirmDialog.show(`確定要刪除訂單 #${orderId} 嗎？\n\n此操作無法復原！`, "刪除訂單", "刪除", "取消");
+    if (!confirmed) return;
+    
+    fetch("api.php?deleteOrder", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ id: orderId })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.error) {
+            Notification.error("刪除訂單失敗: " + data.error);
+        } else {
+            Notification.success("訂單已刪除");
+            fetchOrders();
+        }
+    })
+    .catch(err => {
+        console.error("刪除訂單失敗:", err);
+        Notification.error("刪除訂單時發生錯誤");
+    });
+}
+
+// 檢查登入狀態
+function checkAuth() {
+    fetch("api.php?me")
+    .then(res => res.json())
+    .then(data => {
+        if (!data || data.error || (data.role !== "admin")) {
+            Notification.warning("請先登入管理員帳號");
+            setTimeout(() => {
+                location.href = "admin.html";
+            }, 1500);
+        }
+    })
+    .catch(err => {
+        console.error("檢查登入狀態失敗:", err);
+    });
+}
+
+// 初始化
+checkAuth();
+fetchProducts();
+fetchOrders();
+</script>
+
+</body>
+</html>
