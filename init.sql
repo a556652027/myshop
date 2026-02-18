@@ -49,3 +49,4 @@ CREATE TABLE IF NOT EXISTS order_items (
 -- 預設 admin 帳號將由 init-db.php 自動建立
 -- 密碼: admin123
 
+rhfifhslrgosdfjvdsfug9idjfgop
